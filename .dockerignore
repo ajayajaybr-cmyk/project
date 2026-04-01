@@ -1,0 +1,36 @@
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pytest_cache/
+
+# Virtual envs
+venv/
+.env/
+.env
+.venv/
+
+# Git and OS junk
+.git
+.gitignore
+.DS_Store
+Thumbs.db
+
+# Node / frontend dev artifacts (if you build frontend locally)
+node_modules/
+dist/
+build/
+
+# Editor configs and logs
+.vscode/
+.idea/
+*.log
+
+# Docker artifacts
+docker-compose.override.yml
+
+# Ignore large data not needed in image build (but keep analytics_mart.db in host root if you want compose to mount it)
+# (DO NOT ignore analytics_mart.db here if you plan to COPY it into the image at build time)
+# analytics_mart.db
+

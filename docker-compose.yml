@@ -1,0 +1,50 @@
+# docker-compose.yml
+# Spins up:
+#  - api: a Python container built from ./backend (runs the Flask API via gunicorn)
+#  - web: nginx container that serves the static frontend from ./frontend
+#
+# Note: You'll still need a Dockerfile for the API at backend/Dockerfile (I'll provide that next if you want).
+# The compose file mounts the local analytics_mart.db (if present) into the api container so data persists locally.
+
+version: "3.8"
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: healthcare_api
+    restart: unless-stopped
+    volumes:
+      # Mount the DB file so changes persist to your host. If the file doesn't exist yet,
+      # create it locally (see README instructions) before bringing up compose.
+      - ./backend/analytics_mart.db:/app/analytics_mart.db:rw
+    ports:
+      - "5000:5000"
+    environment:
+      # api.py uses the local DB path in same folder; keep FLASK_ENV for debug if needed
+      - FLASK_ENV=production
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    image: nginx:alpine
+    container_name: healthcare_web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+    volumes:
+      # Serve static frontend from local folder
+      - ./frontend:/usr/share/nginx/html:ro
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+# optional top-level volume definitions could go here if you prefer named volumes
